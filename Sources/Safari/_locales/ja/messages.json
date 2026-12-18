@@ -1,0 +1,89 @@
+{
+  "ui11": {
+    "message": "キャンセル"
+  },
+  "ui162": {
+    "message": "ダウンロード方法"
+  },
+  "ui163": {
+    "message": "SwiftDL でダウンロード"
+  },
+  "ui164": {
+    "message": "Safari で続ける"
+  },
+  "ui172": {
+    "message": "公開リポジトリを入力（例：apple/swift-nio）"
+  },
+  "ui173": {
+    "message": "公開リポジトリを読み込み中…"
+  },
+  "ui174": {
+    "message": "リポジトリ名、通信環境、アクセス権限を確認してください。"
+  },
+  "ui175": {
+    "message": "閲覧専用 · "
+  },
+  "ui176": {
+    "message": "表示できません。GitHub または前のページに戻ってください。"
+  },
+  "ui177": {
+    "message": "ファイルの取得方法を確認"
+  },
+  "ui178": {
+    "message": "GitHub 公開ミラー"
+  },
+  "ui179": {
+    "message": "自動"
+  },
+  "ui180": {
+    "message": "毎回確認"
+  },
+  "ui181": {
+    "message": "オフ"
+  },
+  "ui182": {
+    "message": "GitHub が遅い場合は公開ページのパスを閲覧専用の GitHubFast に送信します。確認モードでは事前に許可を求めます。github.com、api.github.com、githubfast.com を許可してください。"
+  },
+  "ui183": {
+    "message": "GitHub 無料 CDN"
+  },
+  "ui184": {
+    "message": "公開 README の画像が遅いときに jsDelivr を試します。GitHub API と jsDelivr へのアクセスを許可してください。"
+  },
+  "ui185": {
+    "message": "作者/リポジトリ、または GitHub URL"
+  },
+  "ui186": {
+    "message": "README を読む"
+  },
+  "ui193": {
+    "message": "SwiftDL · 閲覧専用ミラー"
+  },
+  "ui194": {
+    "message": "SwiftDL · GitHubFast 閲覧専用ミラー"
+  },
+  "ui195": {
+    "message": "外部の情報は古い場合があります。コードとダウンロード先は GitHub で確認してください。"
+  },
+  "ui196": {
+    "message": "GitHub に戻る"
+  },
+  "ui197": {
+    "message": "ミラーを使用しますか？"
+  },
+  "ui198": {
+    "message": "GitHub の応答が遅いため、公開ページのパスを githubfast.com に送信して閲覧できます。"
+  },
+  "ui199": {
+    "message": "GitHub で続ける"
+  },
+  "ui200": {
+    "message": "ミラーを使用"
+  },
+  "ui201": {
+    "message": "読み込み中…"
+  },
+  "ui202": {
+    "message": "ファイルをダウンロードし、遅い GitHub 公開ページに閲覧専用ミラーを利用します。"
+  }
+}

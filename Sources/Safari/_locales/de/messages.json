@@ -1,0 +1,89 @@
+{
+  "ui11": {
+    "message": "Abbrechen"
+  },
+  "ui162": {
+    "message": "Downloadmethode"
+  },
+  "ui163": {
+    "message": "Mit SwiftDL laden"
+  },
+  "ui164": {
+    "message": "In Safari fortfahren"
+  },
+  "ui172": {
+    "message": "Öffentliches Repository eingeben, etwa apple/swift-nio"
+  },
+  "ui173": {
+    "message": "Öffentliches Repository wird geladen…"
+  },
+  "ui174": {
+    "message": "Repository, Netzwerk und Website-Berechtigungen prüfen."
+  },
+  "ui175": {
+    "message": "Nur Lesen · "
+  },
+  "ui176": {
+    "message": "Spiegelserver nicht verfügbar. Zu GitHub oder zur vorigen Seite zurückkehren."
+  },
+  "ui177": {
+    "message": "Bei Downloads nachfragen"
+  },
+  "ui178": {
+    "message": "Öffentlicher GitHub-Spiegel"
+  },
+  "ui179": {
+    "message": "Automatisch"
+  },
+  "ui180": {
+    "message": "Immer fragen"
+  },
+  "ui181": {
+    "message": "Aus"
+  },
+  "ui182": {
+    "message": "Bei langsamen Seiten kann der öffentliche Pfad zur Leseansicht an GitHubFast gehen. Im Fragemodus ist eine Bestätigung nötig. github.com, api.github.com und githubfast.com erlauben."
+  },
+  "ui183": {
+    "message": "Kostenloses GitHub-CDN"
+  },
+  "ui184": {
+    "message": "Bei langsamen Bildern öffentlicher README-Dateien jsDelivr testen. GitHub-API und jsDelivr zulassen."
+  },
+  "ui185": {
+    "message": "Autor/Repository oder GitHub-URL"
+  },
+  "ui186": {
+    "message": "README lesen"
+  },
+  "ui193": {
+    "message": "SwiftDL · Leseansicht"
+  },
+  "ui194": {
+    "message": "SwiftDL · GitHubFast-Leseansicht"
+  },
+  "ui195": {
+    "message": "Externe Inhalte können veraltet sein. Code und Links auf GitHub prüfen."
+  },
+  "ui196": {
+    "message": "Zurück zu GitHub"
+  },
+  "ui197": {
+    "message": "Spiegelserver verwenden?"
+  },
+  "ui198": {
+    "message": "GitHub reagiert langsam. Der öffentliche Seitenpfad wird zur Leseansicht an githubfast.com gesendet."
+  },
+  "ui199": {
+    "message": "Bei GitHub bleiben"
+  },
+  "ui200": {
+    "message": "Spiegelserver nutzen"
+  },
+  "ui201": {
+    "message": "Laden…"
+  },
+  "ui202": {
+    "message": "Dateien laden und bei langsamen öffentlichen GitHub-Seiten einen Spiegelserver zum Lesen nutzen."
+  }
+}

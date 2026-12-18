@@ -1,0 +1,89 @@
+{
+  "ui11": {
+    "message": "Annuler"
+  },
+  "ui162": {
+    "message": "Mode de téléchargement"
+  },
+  "ui163": {
+    "message": "Télécharger avec SwiftDL"
+  },
+  "ui164": {
+    "message": "Continuer dans Safari"
+  },
+  "ui172": {
+    "message": "Indiquez un dépôt public, par exemple apple/swift-nio"
+  },
+  "ui173": {
+    "message": "Chargement du dépôt public…"
+  },
+  "ui174": {
+    "message": "Vérifiez le dépôt, le réseau et les autorisations du site."
+  },
+  "ui175": {
+    "message": "Lecture seule · "
+  },
+  "ui176": {
+    "message": "Miroir indisponible. Revenez à GitHub ou à la page précédente."
+  },
+  "ui177": {
+    "message": "Demander comment télécharger"
+  },
+  "ui178": {
+    "message": "Miroir GitHub public"
+  },
+  "ui179": {
+    "message": "Automatique"
+  },
+  "ui180": {
+    "message": "Toujours demander"
+  },
+  "ui181": {
+    "message": "Désactivé"
+  },
+  "ui182": {
+    "message": "Si GitHub est lent, le chemin public peut être envoyé à GitHubFast en lecture seule. Le mode Demander exige votre accord. Autorisez github.com, api.github.com et githubfast.com."
+  },
+  "ui183": {
+    "message": "CDN GitHub gratuit"
+  },
+  "ui184": {
+    "message": "Essayer jsDelivr pour les images lentes des README publics. Autorisez l’API GitHub et jsDelivr."
+  },
+  "ui185": {
+    "message": "Auteur/dépôt ou URL GitHub"
+  },
+  "ui186": {
+    "message": "Lire le README"
+  },
+  "ui193": {
+    "message": "SwiftDL · Miroir en lecture seule"
+  },
+  "ui194": {
+    "message": "SwiftDL · GitHubFast en lecture seule"
+  },
+  "ui195": {
+    "message": "Ces informations externes peuvent être obsolètes. Vérifiez le code et les liens sur GitHub."
+  },
+  "ui196": {
+    "message": "Retour à GitHub"
+  },
+  "ui197": {
+    "message": "Utiliser le miroir ?"
+  },
+  "ui198": {
+    "message": "GitHub est lent. Le chemin de la page publique sera envoyé à githubfast.com pour consultation."
+  },
+  "ui199": {
+    "message": "Rester sur GitHub"
+  },
+  "ui200": {
+    "message": "Utiliser le miroir"
+  },
+  "ui201": {
+    "message": "Chargement…"
+  },
+  "ui202": {
+    "message": "Téléchargez des fichiers et essayez un miroir en lecture seule pour les pages publiques GitHub lentes."
+  }
+}

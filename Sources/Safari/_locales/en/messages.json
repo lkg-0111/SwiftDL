@@ -1,0 +1,89 @@
+{
+  "ui11": {
+    "message": "Cancel"
+  },
+  "ui162": {
+    "message": "Choose download method"
+  },
+  "ui163": {
+    "message": "Download with SwiftDL"
+  },
+  "ui164": {
+    "message": "Continue in Safari"
+  },
+  "ui172": {
+    "message": "Enter a public repository, e.g. apple/swift-nio"
+  },
+  "ui173": {
+    "message": "Loading public repository…"
+  },
+  "ui174": {
+    "message": "Check the repository name, network and site permissions."
+  },
+  "ui175": {
+    "message": "Read only · "
+  },
+  "ui176": {
+    "message": "Mirror unavailable. Return to GitHub or go back."
+  },
+  "ui177": {
+    "message": "Ask how to download files"
+  },
+  "ui178": {
+    "message": "Public GitHub mirror"
+  },
+  "ui179": {
+    "message": "Automatic"
+  },
+  "ui180": {
+    "message": "Ask every time"
+  },
+  "ui181": {
+    "message": "Off"
+  },
+  "ui182": {
+    "message": "When GitHub is slow, public page paths may be sent to GitHubFast for read-only access. Ask mode requires confirmation first. Allow github.com, api.github.com and githubfast.com."
+  },
+  "ui183": {
+    "message": "Free GitHub CDN"
+  },
+  "ui184": {
+    "message": "Try jsDelivr for slow README images in public repositories. Allow GitHub API and jsDelivr access."
+  },
+  "ui185": {
+    "message": "Owner/repo or GitHub URL"
+  },
+  "ui186": {
+    "message": "Read README"
+  },
+  "ui193": {
+    "message": "SwiftDL · Read-only mirror"
+  },
+  "ui194": {
+    "message": "SwiftDL · GitHubFast read-only mirror"
+  },
+  "ui195": {
+    "message": "Third-party content may be outdated. Verify code and downloads on GitHub."
+  },
+  "ui196": {
+    "message": "Return to GitHub"
+  },
+  "ui197": {
+    "message": "Use the mirror?"
+  },
+  "ui198": {
+    "message": "GitHub is slow. This sends the public page path to githubfast.com for read-only access."
+  },
+  "ui199": {
+    "message": "Stay on GitHub"
+  },
+  "ui200": {
+    "message": "Use mirror"
+  },
+  "ui201": {
+    "message": "Loading…"
+  },
+  "ui202": {
+    "message": "Download files and try a read-only mirror for slow public GitHub pages."
+  }
+}

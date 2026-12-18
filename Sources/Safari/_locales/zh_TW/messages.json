@@ -1,0 +1,89 @@
+{
+  "ui11": {
+    "message": "取消"
+  },
+  "ui162": {
+    "message": "選擇下載方式"
+  },
+  "ui163": {
+    "message": "使用 SwiftDL 下載"
+  },
+  "ui164": {
+    "message": "繼續使用 Safari"
+  },
+  "ui172": {
+    "message": "請輸入公開儲存庫名，例如 apple/swift-nio"
+  },
+  "ui173": {
+    "message": "正在讀取公開儲存庫…"
+  },
+  "ui174": {
+    "message": "讀取失敗，請檢查儲存庫名、網路或延伸功能網站權限。"
+  },
+  "ui175": {
+    "message": "只讀 · "
+  },
+  "ui176": {
+    "message": "無法顯示該鏡像站，請返回原站或使用瀏覽器返回鍵。"
+  },
+  "ui177": {
+    "message": "點擊檔案時詢問下載方式"
+  },
+  "ui178": {
+    "message": "GitHub 公開儲存庫鏡像站"
+  },
+  "ui179": {
+    "message": "全自動"
+  },
+  "ui180": {
+    "message": "每次詢問"
+  },
+  "ui181": {
+    "message": "關閉"
+  },
+  "ui182": {
+    "message": "原站響應慢時生效。每次詢問模式下，確認後才會連接 GitHubFast。公開儲存庫路徑會發送給第三方鏡像站，僅供閱讀。請允許存取 github.com、api.github.com 和 githubfast.com。"
+  },
+  "ui183": {
+    "message": "GitHub 免費 CDN"
+  },
+  "ui184": {
+    "message": "自動嘗試從 jsDelivr 載入公開儲存庫 README 中的慢速圖片。首次使用請允許存取 GitHub API 和 jsDelivr。"
+  },
+  "ui185": {
+    "message": "作者/儲存庫 或 GitHub 儲存庫連結"
+  },
+  "ui186": {
+    "message": "快速閱讀 README"
+  },
+  "ui193": {
+    "message": "SwiftDL · 只讀鏡像站"
+  },
+  "ui194": {
+    "message": "SwiftDL · GitHubFast 只讀鏡像站"
+  },
+  "ui195": {
+    "message": "第三方內容，可能過期。請在原站覈實程式碼和下載連結。"
+  },
+  "ui196": {
+    "message": "返回 GitHub 原站"
+  },
+  "ui197": {
+    "message": "是否開始鏡像站加速？"
+  },
+  "ui198": {
+    "message": "原站響應較慢。選擇鏡像站會將此公開頁面路徑發送至 githubfast.com，僅供閱讀。"
+  },
+  "ui199": {
+    "message": "繼續存取 GitHub 原站"
+  },
+  "ui200": {
+    "message": "開始鏡像站加速"
+  },
+  "ui201": {
+    "message": "正在讀取…"
+  },
+  "ui202": {
+    "message": "下載檔案，自動為慢速 GitHub 公開儲存庫頁面嘗試只讀鏡像站。"
+  }
+}

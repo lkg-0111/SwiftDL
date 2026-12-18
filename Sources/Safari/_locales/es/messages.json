@@ -1,0 +1,89 @@
+{
+  "ui11": {
+    "message": "Cancelar"
+  },
+  "ui162": {
+    "message": "Método de descarga"
+  },
+  "ui163": {
+    "message": "Descargar con SwiftDL"
+  },
+  "ui164": {
+    "message": "Seguir en Safari"
+  },
+  "ui172": {
+    "message": "Introduce un repositorio público, por ejemplo apple/swift-nio"
+  },
+  "ui173": {
+    "message": "Cargando repositorio…"
+  },
+  "ui174": {
+    "message": "Comprueba el nombre, la red y los permisos del sitio."
+  },
+  "ui175": {
+    "message": "Solo lectura · "
+  },
+  "ui176": {
+    "message": "Espejo no disponible. Vuelve a GitHub o a la página anterior."
+  },
+  "ui177": {
+    "message": "Preguntar cómo descargar"
+  },
+  "ui178": {
+    "message": "Espejo público de GitHub"
+  },
+  "ui179": {
+    "message": "Automático"
+  },
+  "ui180": {
+    "message": "Preguntar siempre"
+  },
+  "ui181": {
+    "message": "Desactivado"
+  },
+  "ui182": {
+    "message": "Si GitHub tarda, la ruta pública puede enviarse a GitHubFast para lectura. El modo Preguntar requiere confirmación. Permite github.com, api.github.com y githubfast.com."
+  },
+  "ui183": {
+    "message": "CDN gratuita para GitHub"
+  },
+  "ui184": {
+    "message": "Usa jsDelivr para imágenes lentas de README públicos. Permite el acceso a la API de GitHub y a jsDelivr."
+  },
+  "ui185": {
+    "message": "Autor/repositorio o URL de GitHub"
+  },
+  "ui186": {
+    "message": "Leer README"
+  },
+  "ui193": {
+    "message": "SwiftDL · Espejo de solo lectura"
+  },
+  "ui194": {
+    "message": "SwiftDL · GitHubFast de solo lectura"
+  },
+  "ui195": {
+    "message": "El contenido externo podría estar desactualizado. Verifica el código y los enlaces en GitHub."
+  },
+  "ui196": {
+    "message": "Volver a GitHub"
+  },
+  "ui197": {
+    "message": "¿Usar el espejo?"
+  },
+  "ui198": {
+    "message": "GitHub tarda en responder. La ruta pública se enviará a githubfast.com para lectura."
+  },
+  "ui199": {
+    "message": "Seguir en GitHub"
+  },
+  "ui200": {
+    "message": "Usar espejo"
+  },
+  "ui201": {
+    "message": "Cargando…"
+  },
+  "ui202": {
+    "message": "Descarga archivos y usa un espejo de solo lectura para páginas públicas lentas de GitHub."
+  }
+}
