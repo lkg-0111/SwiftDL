@@ -1,7 +1,9 @@
 <div align="center">
   <img src="Sources/SwiftDL/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="96" alt="SwiftDL">
   <h1>SwiftDL</h1>
-  <strong>Find a GitHub release and save it to your iPhone.</strong>
+  <strong>A native multi-threaded download manager for iPhone and iPad</strong>
+  <p>Up to 1,024 segments · Up to 16 parallel workers · Resume interrupted downloads · GitHub Releases</p>
+  <p><a href="https://github.com/lkg-0111/SwiftDL/releases/latest"><strong>Download the latest IPA →</strong></a></p>
   <p>SwiftUI · iOS 17+ · iPadOS · MIT</p>
   <a href="README.md">简体中文</a> · <b>English</b> · <a href="docs/DEVELOPMENT.md">Build guide</a>
 </div>
