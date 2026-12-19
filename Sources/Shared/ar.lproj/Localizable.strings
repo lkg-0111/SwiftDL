@@ -173,3 +173,6 @@
 "Device code unavailable." = "تعذر الحصول على رمز الجهاز.";
 "Fill code" = "تعبئة الرمز";
 "Open the eight boxes on GitHub, then tap Fill code again." = "افتح الخانات الثماني على GitHub ثم اضغط على تعبئة الرمز مجددًا.";
+"Sync widget" = "مزامنة الأداة";
+"Waiting for widget" = "بانتظار الأداة";
+"App Group unavailable. Sign both targets with the same group." = "مجموعة التطبيقات غير متاحة. وقّع الهدفين بالمجموعة نفسها.";

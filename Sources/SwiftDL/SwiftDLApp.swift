@@ -168,9 +168,26 @@ final class DownloadStore: ObservableObject {
 
     private var lastSnapshot: DownloadSummary?
     private var lastReload: DownloadSummary?
-    private lazy var widgetFile = DownloadSummary.location
+    @Published private(set) var widgetWritable = false
+    private var widgetFile: URL?
+    private var nextWidgetCheck = Date.distantPast
+
+    func syncWidget() {
+        widgetFile = nil
+        nextWidgetCheck = .distantPast
+        lastSnapshot = nil
+        publishWidget()
+    }
+
     private func publishWidget() {
-        guard let widgetFile else { return }
+        if widgetFile == nil, Date() >= nextWidgetCheck {
+            nextWidgetCheck = Date().addingTimeInterval(15)
+            widgetFile = DownloadSummary.location
+        }
+        guard let widgetFile else {
+            if widgetWritable { widgetWritable = false }
+            return
+        }
         let next = summary
         let changed = lastSnapshot?.active != next.active || lastSnapshot?.paused != next.paused ||
             lastSnapshot?.completed != next.completed || lastSnapshot?.name != next.name
@@ -178,6 +195,7 @@ final class DownloadStore: ObservableObject {
             next.updated.timeIntervalSince(lastSnapshot?.updated ?? .distantPast) >= 1) else { return }
         do {
             try JSONEncoder().encode(next).write(to: widgetFile, options: .atomic)
+            if !widgetWritable { widgetWritable = true }
             lastSnapshot = next
             // Compare with the last requested timeline, not the per-second disk snapshot.
             let elapsed = next.updated.timeIntervalSince(lastReload?.updated ?? .distantPast)
@@ -187,7 +205,11 @@ final class DownloadStore: ObservableObject {
                 lastReload = next
                 WidgetCenter.shared.reloadTimelines(ofKind: DownloadSummary.kind)
             }
-        } catch { return }
+        } catch {
+            self.widgetFile = nil
+            nextWidgetCheck = Date().addingTimeInterval(15)
+            if widgetWritable { widgetWritable = false }
+        }
     }
 
     private func persistItems() {
@@ -816,6 +838,7 @@ struct DownloadHomeView: View {
     @State private var book = false
     #endif
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var phase
     @StateObject private var store = DownloadStore()
 
     var body: some View {
@@ -824,6 +847,9 @@ struct DownloadHomeView: View {
                               largeText: typeSize.isAccessibilitySize)
         }
         .modifier(BookPosture(book: $book))
+        .onChange(of:phase) { _, next in
+            if next == .active || next == .background { store.syncWidget() }
+        }
     }
 }
 
@@ -1058,8 +1084,25 @@ private struct DownloadWorkspace: View {
             SummaryCard(value: store.summary, compact: compactPage)
                 .padding(18).frame(height: 160)
                 .background(Color.indigo.opacity(0.09), in: RoundedRectangle(cornerRadius: 22))
-            if !compactPage { Text(NSLocalizedString("iOS schedules widget updates. In LiveContainer, check progress here.", comment: ""))
-                .font(.caption).foregroundStyle(.secondary) }
+            HStack {
+                if store.widgetWritable {
+                    TimelineView(.periodic(from:.now,by:10)) { _ in
+                        if let file = DownloadSummary.location,
+                           let read = try? DownloadSummary.receipt(file).resourceValues(forKeys:[.contentModificationDateKey]).contentModificationDate {
+                            Label { Text(read,style:.relative) } icon: { Image(systemName:"checkmark.circle") }
+                        } else {
+                            Text(NSLocalizedString("Waiting for widget",comment:""))
+                        }
+                    }
+                } else {
+                    Text(NSLocalizedString("App Group unavailable. Sign both targets with the same group.",comment:""))
+                        .foregroundStyle(.orange)
+                }
+                Spacer()
+                Button { store.syncWidget() } label: {
+                    Label(NSLocalizedString("Sync widget",comment:""),systemImage:"arrow.clockwise")
+                }.buttonStyle(.bordered)
+            }.font(.footnote)
             VStack(alignment: .leading, spacing: 12) {
                 Text("Aria2 Next JSON-RPC").font(.system(size: 16, weight: .bold)).foregroundStyle(ink)
                 if !compactPage { Text(NSLocalizedString("Connect to a running Aria2 Next instance. Files are saved on the remote device. Leave blank for local downloads.", comment: ""))

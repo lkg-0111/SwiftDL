@@ -173,3 +173,6 @@
 "Device code unavailable." = "Gerätecode nicht verfügbar.";
 "Fill code" = "Einfügen";
 "Open the eight boxes on GitHub, then tap Fill code again." = "Öffne die acht Felder auf GitHub und tippe erneut auf „Einfügen“.";
+"Sync widget" = "Synchronisieren";
+"Waiting for widget" = "Warte auf Widget";
+"App Group unavailable. Sign both targets with the same group." = "App-Gruppe fehlt. Beide Ziele mit derselben App-Gruppe signieren.";

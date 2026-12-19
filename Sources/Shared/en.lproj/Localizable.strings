@@ -173,3 +173,6 @@
 "Device code unavailable." = "Device code unavailable.";
 "Fill code" = "Fill code";
 "Open the eight boxes on GitHub, then tap Fill code again." = "Open the eight boxes on GitHub, then tap Fill code again.";
+"Sync widget" = "Sync widget";
+"Waiting for widget" = "Waiting for widget";
+"App Group unavailable. Sign both targets with the same group." = "App Group unavailable. Sign both targets with the same group.";

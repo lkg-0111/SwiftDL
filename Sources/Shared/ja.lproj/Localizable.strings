@@ -173,3 +173,6 @@
 "Device code unavailable." = "デバイスコードを取得できません。";
 "Fill code" = "自動入力";
 "Open the eight boxes on GitHub, then tap Fill code again." = "GitHub で8桁の入力画面を開き、もう一度自動入力をタップしてください。";
+"Sync widget" = "同期";
+"Waiting for widget" = "ウィジェットの読み込み待ち";
+"App Group unavailable. Sign both targets with the same group." = "両方のターゲットに同じ App Group を設定して署名してください。";

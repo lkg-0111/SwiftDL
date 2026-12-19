@@ -83,8 +83,7 @@ private struct SummaryProvider: TimelineProvider {
     }
 
     func entry() -> SummaryEntry {
-        let snapshot = DownloadSummary.location.flatMap { try? Data(contentsOf: $0) }
-            .flatMap { try? JSONDecoder().decode(DownloadSummary.self, from: $0) }
+        let snapshot = DownloadSummary.readWidgetSnapshot()
         return SummaryEntry(date: Date(), summary: snapshot)
     }
 
@@ -99,7 +98,7 @@ private struct SummaryProvider: TimelineProvider {
             let expiry = snapshot.updated.addingTimeInterval(120)
             if expiry > current.date { entries.append(SummaryEntry(date: expiry, summary: snapshot)) }
         }
-        completion(Timeline(entries: entries, policy: .after(current.date.addingTimeInterval((current.summary?.active ?? 0) > 0 ? 300 : 900))))
+        completion(Timeline(entries: entries, policy: .after(current.date.addingTimeInterval(current.summary == nil || (current.summary?.active ?? 0) > 0 ? 120 : 900))))
     }
 }
 

@@ -16,3 +16,5 @@ build/
 *.pem
 .env*
 Tests/Results/
+
+*.xcodeproj/project.xcworkspace/

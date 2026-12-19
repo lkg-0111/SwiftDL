@@ -173,3 +173,6 @@
 "Device code unavailable." = "Código do dispositivo indisponível.";
 "Fill code" = "Preencher";
 "Open the eight boxes on GitHub, then tap Fill code again." = "Abra os oito campos no GitHub e toque em Preencher novamente.";
+"Sync widget" = "Sincronizar";
+"Waiting for widget" = "Aguardando o widget";
+"App Group unavailable. Sign both targets with the same group." = "Grupo indisponível. Assine os dois destinos com o mesmo App Group.";

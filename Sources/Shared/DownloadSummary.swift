@@ -14,9 +14,53 @@ struct RefreshDownloadSummary: AppIntent {
 
 struct DownloadSummary: Codable, Sendable {
     static let kind = "SwiftDL.DownloadSummary"
+    static let originalGroup = "group.app.swiftdl.Downloader"
+
+    // A signing tool may append a team-specific suffix. Treat the profile
+    // only as a source of names. The OS must grant access to the container.
+    static func candidates(_ groups: [String], appID: String) -> [String] {
+        let mapped = groups.filter {
+            $0.hasPrefix(originalGroup + ".") || $0.hasPrefix(originalGroup + "-") ||
+            $0 == "group." + appID
+        }.sorted()
+        return [originalGroup] + mapped.filter { $0 != originalGroup }
+    }
+
+    static let groupNames: [String] = {
+        let app = Bundle.main.bundleURL.pathExtension == "appex"
+            ? Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
+            : Bundle.main.bundleURL
+        let identifier = Bundle(url:app)?.bundleIdentifier ?? "app.swiftdl.Downloader"
+        let profile = app.appendingPathComponent("embedded.mobileprovision")
+        guard let data = try? Data(contentsOf:profile),
+              let start = data.range(of:Data("<plist".utf8))?.lowerBound,
+              let end = data.range(of:Data("</plist>".utf8),in:start..<data.endIndex)?.upperBound,
+              let plist = try? PropertyListSerialization.propertyList(from:data[start..<end],format:nil) as? [String:Any],
+              let permissions = plist["Entitlements"] as? [String:Any],
+              let groups = permissions["com.apple.security.application-groups"] as? [String]
+        else { return [originalGroup] }
+        return candidates(groups,appID:identifier)
+    }()
+
     static var location: URL? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.app.swiftdl.Downloader")?
-            .appendingPathComponent("summary.json")
+        for group in groupNames {
+            if let root = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier:group) {
+                return root.appendingPathComponent("summary.json")
+            }
+        }
+        return nil
+    }
+
+    static func readWidgetSnapshot() -> DownloadSummary? {
+        guard let file = location, let data = try? Data(contentsOf:file),
+              let snapshot = try? JSONDecoder().decode(Self.self,from:data) else { return nil }
+        // Only the widget acknowledges a successful decode.
+        try? Data().write(to:receipt(file),options:.atomic)
+        return snapshot
+    }
+
+    static func receipt(_ file: URL) -> URL {
+        file.deletingLastPathComponent().appendingPathComponent("widget-read")
     }
 
     var updated = Date()
@@ -47,7 +91,7 @@ struct SummaryCard: View {
                 Label("SwiftDL", systemImage: "arrow.down.circle.fill")
                     .font(.subheadline.bold()).foregroundStyle(.indigo)
                 Spacer()
-                if allowsRefresh && !unavailable && value.active > 0 {
+                if allowsRefresh {
                     Button(intent: RefreshDownloadSummary()) {
                         Image(systemName: "arrow.clockwise").frame(width: 32, height: 32)
                     }

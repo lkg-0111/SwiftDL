@@ -173,3 +173,6 @@
 "Device code unavailable." = "기기 코드를 가져올 수 없습니다.";
 "Fill code" = "자동 입력";
 "Open the eight boxes on GitHub, then tap Fill code again." = "GitHub에서 8자리 코드 입력 화면을 열고 자동 입력을 다시 누르세요.";
+"Sync widget" = "위젯 동기화";
+"Waiting for widget" = "위젯 대기 중";
+"App Group unavailable. Sign both targets with the same group." = "두 대상에 동일한 App Group을 설정하고 서명하세요.";

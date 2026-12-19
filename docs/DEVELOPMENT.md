@@ -34,3 +34,9 @@ Run `bash Tests/check.sh` on macOS with Swift 6, Node.js and Python 3. Network t
 | [Widget](../Sources/Widget) | WidgetKit and Live Activities |
 | [Shared](../Sources/Shared) | Shared models and localizations |
 | [Tests](../Tests) | Offline API fixtures, routing and localization checks |
+
+## 小组件同步 · Widget sync
+
+主应用和 Widget 必须拥有同一个有效 App Group。打开设置并点“同步小组件”可重新写入进度快照。若提示无法访问共享组，请检查重签后的权限。等待小组件读取表示已写入但还没收到读取回执。
+
+The app and widget must be signed for the same App Group. Use **Sync widget** in Settings to write a new snapshot and request a timeline update. A successful read creates a timestamp in the shared container. WidgetKit controls refresh timing.

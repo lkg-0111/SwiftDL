@@ -173,3 +173,6 @@
 "Device code unavailable." = "無法取得裝置碼。";
 "Fill code" = "一鍵填入";
 "Open the eight boxes on GitHub, then tap Fill code again." = "請先進入 GitHub 的八格驗證碼頁面，再點「一鍵填入」。";
+"Sync widget" = "同步小工具";
+"Waiting for widget" = "等待小工具讀取";
+"App Group unavailable. Sign both targets with the same group." = "無法存取共享群組。請為主程式和小工具簽署相同的 App Group。";
