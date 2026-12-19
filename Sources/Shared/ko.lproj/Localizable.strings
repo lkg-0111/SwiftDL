@@ -176,3 +176,12 @@
 "Sync widget" = "위젯 동기화";
 "Waiting for widget" = "위젯 대기 중";
 "App Group unavailable. Sign both targets with the same group." = "두 대상에 동일한 App Group을 설정하고 서명하세요.";
+"About" = "앱 정보";
+"Author" = "개발자";
+"Star SwiftDL on GitHub?" = "GitHub에서 SwiftDL에 스타를 주시겠어요?";
+"Not now" = "나중에";
+"Check for updates" = "업데이트 확인";
+"Update available" = "새 버전 있음";
+"No stable releases yet" = "정식 버전이 아직 없습니다";
+"Up to date" = "최신 버전입니다";
+"Update check failed. Try again." = "업데이트 확인 실패. 다시 시도하세요.";

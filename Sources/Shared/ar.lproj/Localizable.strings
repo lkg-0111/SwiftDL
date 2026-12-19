@@ -176,3 +176,12 @@
 "Sync widget" = "مزامنة الأداة";
 "Waiting for widget" = "بانتظار الأداة";
 "App Group unavailable. Sign both targets with the same group." = "مجموعة التطبيقات غير متاحة. وقّع الهدفين بالمجموعة نفسها.";
+"About" = "حول";
+"Author" = "المطوّر";
+"Star SwiftDL on GitHub?" = "هل تود منح SwiftDL نجمة على GitHub؟";
+"Not now" = "ليس الآن";
+"Check for updates" = "التحقق من التحديثات";
+"Update available" = "يتوفر تحديث";
+"No stable releases yet" = "لا توجد إصدارات مستقرة بعد";
+"Up to date" = "لديك أحدث إصدار";
+"Update check failed. Try again." = "تعذّر التحقق من التحديثات. حاول مجددًا.";

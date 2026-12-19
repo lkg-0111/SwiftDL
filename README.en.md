@@ -27,7 +27,7 @@ Start with eight segments. The 1,024-part setting is a ceiling, not a promise of
 
 ## Build
 
-This is a source-only release. Clone and open the included project in Xcode 27.1 with the iOS 27.1 SDK. Choose the SwiftDL scheme and an iPhone simulator, then press **⌘R**.
+[Download the IPA and source](https://github.com/lkg-0111/SwiftDL/releases/latest). Sign the IPA with your own account and keep both extensions. For updates, use the same account and bundle ID. Clone and open the included project in Xcode 27.1 with the iOS 27.1 SDK. Choose the SwiftDL scheme and an iPhone simulator, then press **⌘R**.
 
 ```sh
 git clone https://github.com/lkg-0111/SwiftDL.git

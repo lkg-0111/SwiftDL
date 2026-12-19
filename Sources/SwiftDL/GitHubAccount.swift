@@ -39,6 +39,50 @@ private enum GHKeychain {
 }
 
 @MainActor
+private final class GitHubSession {
+    var current: GitHubDeviceLogin.Credential
+    var persist: Bool
+    private var pending: Task<String,Error>?
+    private var invalidated = false
+
+    init(_ credential: GitHubDeviceLogin.Credential, persist: Bool) {
+        current = credential
+        self.persist = persist
+    }
+
+    func invalidate() {
+        invalidated = true
+        pending?.cancel()
+    }
+
+    func access() async throws -> String {
+        guard !invalidated else { throw CancellationError() }
+        if let pending { return try await pending.value }
+        guard current.needsRenewal else { return current.access }
+        let task = Task { @MainActor in
+            defer { pending = nil }
+            let id = Bundle.main.object(forInfoDictionaryKey:"GitHubOAuthClientID") as? String ?? ""
+            let routes = try? GitHubLoginRoutes()
+            defer { routes?.stop() }
+            let config = URLSessionConfiguration.ephemeral
+            config.httpCookieStorage = nil
+            config.urlCredentialStorage = nil
+            if let proxy = await routes?.configuration() { config.proxyConfigurations = [proxy] }
+            let session = URLSession(configuration:config,delegate:GHNoRedirect(),delegateQueue:nil)
+            defer { session.invalidateAndCancel() }
+            let next = try await GitHubDeviceLogin(clientID:id,session:session).renew(current)
+            try Task.checkCancellation()
+            guard !invalidated else { throw CancellationError() }
+            current = next
+            if persist { try GHKeychain.save(next.stored) }
+            return next.access
+        }
+        pending = task
+        return try await task.value
+    }
+}
+
+@MainActor
 final class GHAccount: ObservableObject {
     struct User: Decodable, Sendable {
         let login: String
@@ -48,15 +92,25 @@ final class GHAccount: ObservableObject {
     @Published var message: String?
     @Published private(set) var busy = false
     private(set) var api = GHAPI()
+    private var credentials: GitHubSession?
+    var promptAfterLogin = false
     private var restored = false
     private var remembered = false
 
     func restore() async {
-        guard !restored, !busy else { return }
+        guard !busy else { return }
+        if let credentials {
+            guard credentials.current.needsRenewal else { return }
+            do { _ = try await credentials.access() }
+            catch { if self.credentials === credentials { message = error.localizedDescription } }
+            return
+        }
+        guard !restored else { return }
         restored = true
         guard let saved = GHKeychain.read() else { return }
         remembered = true
         await login(saved, remember:true, restoring:true)
+        if user == nil { restored = false }
     }
 
     func login(_ value: String, remember: Bool, restoring: Bool = false, official: Bool = false) async {
@@ -71,7 +125,8 @@ final class GHAccount: ObservableObject {
         message = nil
         defer { busy = false }
         do {
-            let client = GHAPI(token:token)
+            let session = GitHubSession(try GitHubDeviceLogin.Credential.decode(token), persist:restoring)
+            let client = GHAPI(resolve:{ try await session.access() })
             let verified: User
             do { verified = try await client.get("user") }
             catch where GitHubDeviceLogin.transient(error) {
@@ -79,7 +134,11 @@ final class GHAccount: ObservableObject {
                 verified = try await client.get("user")
             }
             try Task.checkCancellation()
-            if !restoring && (remember || remembered) { try GHKeychain.save(remember ? token : nil) }
+            if !restoring && (remember || remembered) { try GHKeychain.save(remember ? session.current.stored : nil) }
+            session.persist = remember
+            credentials?.invalidate()
+            credentials = session
+            promptAfterLogin = !restoring
             remembered = remember
             api = client
             user = verified
@@ -88,6 +147,9 @@ final class GHAccount: ObservableObject {
 
     func logout() {
         message = nil
+        credentials?.invalidate()
+        credentials = nil
+        promptAfterLogin = false
         api = GHAPI()
         user = nil
         if remembered {
@@ -116,7 +178,7 @@ struct GHAccountSheet: View {
     @State private var reconnecting = false
     @State private var expires = Date()
     @Environment(\.openURL) private var openURL
-    @State private var remember = false
+    @State private var remember = true
     @State private var writePublic = false
 
     private func copyCode(_ code: String) {
@@ -304,13 +366,13 @@ struct GHAccountSheet: View {
                 expires = Date().addingTimeInterval(TimeInterval(challenge.expires_in))
                 code = challenge.user_code
                 openVerification(challenge.user_code)
-                let credential = try await flow.token(for:challenge) { connected in
+                let credential = try await flow.authorize(for:challenge) { connected in
                     if attemptID == id { reconnecting = !connected }
                 }
                 try Task.checkCancellation()
                 guard attemptID == id else { return }
                 browser = false
-                await account.login(credential, remember:remember, official:true)
+                await account.login(try credential.stored, remember:remember, official:true)
             } catch {
                 guard !Task.isCancelled, attemptID == id else { return }
                 let detail = (error as? URLError).map { "\($0.localizedDescription) (\($0.errorCode))" } ?? error.localizedDescription

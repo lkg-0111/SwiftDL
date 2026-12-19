@@ -83,8 +83,19 @@ private struct SummaryProvider: TimelineProvider {
     }
 
     func entry() -> SummaryEntry {
-        let snapshot = DownloadSummary.readWidgetSnapshot()
-        return SummaryEntry(date: Date(), summary: snapshot)
+        let now = Date()
+        var snapshot = DownloadSummary.readWidgetSnapshot()
+        if now.timeIntervalSince(snapshot?.updated ?? .distantPast) > 120 {
+            let activities = Activity<DownloadActivityAttributes>.activities.filter {
+                $0.activityState == .active && ($0.content.staleDate ?? .distantFuture) > now
+            }
+            if let item = activities.first {
+                let state = item.content.state
+                snapshot = DownloadSummary(name:item.attributes.fileName,
+                    progress:min(1,max(0,state.progress)), speed:state.speed, active:activities.count)
+            }
+        }
+        return SummaryEntry(date:now,summary:snapshot)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (SummaryEntry) -> Void) {

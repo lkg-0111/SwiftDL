@@ -10,7 +10,44 @@ struct GitHubDeviceLogin: Sendable {
     }
     struct Reply: Decodable, Sendable {
         let access_token, error: String?
-        let interval: Int?
+        let interval, expires_in, refresh_token_expires_in: Int?
+        let refresh_token: String?
+
+        func credential() throws -> Credential {
+            guard let token = access_token, !token.isEmpty else {
+                throw GHFailure(NSLocalizedString("Your token is invalid or expired. Sign in again.",comment:""))
+            }
+            return Credential(access:token,refresh:refresh_token,
+                expires:expires_in.map { Date().addingTimeInterval(Double($0)) },
+                refreshExpires:refresh_token_expires_in.map { Date().addingTimeInterval(Double($0)) })
+        }
+    }
+
+    struct Credential: Codable, Sendable {
+        let access: String
+        var refresh: String?
+        var expires: Date?
+        var refreshExpires: Date?
+
+        var needsRenewal: Bool {
+            refresh != nil && (expires?.timeIntervalSinceNow ?? .infinity) < 300
+        }
+
+        var stored: String {
+            get throws { String(decoding:try JSONEncoder().encode(self),as:UTF8.self) }
+        }
+        static func decode(_ input: String) throws -> Self {
+            if input.hasPrefix("{") { return try JSONDecoder().decode(Self.self,from:Data(input.utf8)) }
+            return Self(access:input)
+        }
+    }
+
+    func renew(_ old: Credential) async throws -> Credential {
+        guard let refresh = old.refresh, (old.refreshExpires?.timeIntervalSinceNow ?? .infinity) > 0 else {
+            throw GHFailure(NSLocalizedString("Your token is invalid or expired. Sign in again.",comment:""))
+        }
+        let data = try await post("oauth/access_token", ["grant_type":"refresh_token","refresh_token":refresh])
+        return try JSONDecoder().decode(Reply.self,from:data).credential()
     }
     enum Failure: LocalizedError {
         case configuration, expired, denied
@@ -78,7 +115,7 @@ struct GitHubDeviceLogin: Sendable {
         return code
     }
 
-    func token(for code: Challenge, connection: @MainActor @Sendable (Bool) -> Void = { _ in }) async throws -> String {
+    func authorize(for code: Challenge, connection: @MainActor @Sendable (Bool) -> Void = { _ in }) async throws -> Credential {
         let deadline = ContinuousClock.now.advanced(by:.seconds(code.expires_in))
         var delay = code.interval
         var backoff = 0
@@ -102,7 +139,7 @@ struct GitHubDeviceLogin: Sendable {
                 continue
             }
             let reply = try JSONDecoder().decode(Reply.self, from:data)
-            if let token = reply.access_token, !token.isEmpty { return token }
+            if reply.access_token != nil { return try reply.credential() }
             switch reply.error {
             case "authorization_pending": continue
             case "slow_down": delay = max(delay + 5, min(reply.interval ?? 0, 3600))

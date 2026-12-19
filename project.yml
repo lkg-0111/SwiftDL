@@ -26,6 +26,8 @@ targets:
     info:
       path: Sources/SwiftDL/GeneratedInfo.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         GitHubOAuthClientID: "$(GITHUB_OAUTH_CLIENT_ID)"
         CFBundleURLTypes:
           - CFBundleURLName: app.swiftdl.Downloader
@@ -43,8 +45,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.swiftdl.Downloader
         GITHUB_OAUTH_CLIENT_ID: ""
-        MARKETING_VERSION: 1.0
-        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 1.1.0
+        CURRENT_PROJECT_VERSION: 2
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: 6.0
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -69,13 +71,15 @@ targets:
     info:
       path: Sources/Widget/GeneratedInfo.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.swiftdl.Downloader.LiveActivity
-        MARKETING_VERSION: 1.0
-        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 1.1.0
+        CURRENT_PROJECT_VERSION: 2
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: 6.0
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -95,6 +99,8 @@ targets:
     info:
       path: Sources/Safari/Info.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDisplayName: SwiftDL
         NSExtension:
           NSExtensionPointIdentifier: com.apple.Safari.web-extension
@@ -102,8 +108,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.swiftdl.Downloader.Safari
-        MARKETING_VERSION: 1.0
-        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 1.1.0
+        CURRENT_PROJECT_VERSION: 2
         SWIFT_VERSION: 6.0
         TARGETED_DEVICE_FAMILY: "1,2"
         APPLICATION_EXTENSION_API_ONLY: YES

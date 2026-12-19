@@ -176,3 +176,12 @@
 "Sync widget" = "Synchronisieren";
 "Waiting for widget" = "Warte auf Widget";
 "App Group unavailable. Sign both targets with the same group." = "App-Gruppe fehlt. Beide Ziele mit derselben App-Gruppe signieren.";
+"About" = "Über";
+"Author" = "Autor";
+"Star SwiftDL on GitHub?" = "SwiftDL auf GitHub einen Stern geben?";
+"Not now" = "Jetzt nicht";
+"Check for updates" = "Nach Updates suchen";
+"Update available" = "Update verfügbar";
+"No stable releases yet" = "Noch keine stabile Version";
+"Up to date" = "Aktuell";
+"Update check failed. Try again." = "Suche fehlgeschlagen. Bitte erneut versuchen.";

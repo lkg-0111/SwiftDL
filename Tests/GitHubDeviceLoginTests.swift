@@ -53,9 +53,21 @@ final class MockLogin: URLProtocol, @unchecked Sendable {
         print("Device code fallback passed")
         let challenge = try await flow.begin()
         var states: [Bool] = []
-        let recovered = try await flow.token(for:challenge) { states.append($0) }
-        precondition(recovered == "mock" && states == [false,true])
+        let recovered = try await flow.authorize(for:challenge) { states.append($0) }
+        precondition(recovered.access == "mock" && states == [false,true])
         print("Reconnect passed")
+        let old = GitHubDeviceLogin.Credential(access:"old",refresh:"old-refresh",expires:.distantPast)
+        let stored = try old.stored
+        let restored = try GitHubDeviceLogin.Credential.decode(stored)
+        precondition(restored.needsRenewal)
+        let rotate = URLSessionConfiguration.ephemeral
+        rotate.protocolClasses = [MockLogin.self]
+        rotate.httpAdditionalHeaders = ["Mock-Response":#"{"access_token":"new","refresh_token":"rotated","expires_in":28800,"refresh_token_expires_in":15000000}"#]
+        let updated = try await GitHubDeviceLogin(clientID:"test",session:URLSession(configuration:rotate)).renew(restored)
+        precondition(updated.access == "new" && updated.refresh == "rotated" && !updated.needsRenewal)
+        let legacy = try GitHubDeviceLogin.Credential.decode("legacy")
+        precondition(legacy.access == "legacy" && !legacy.needsRenewal)
+        print("Rotation and legacy keychain data passed")
         for result in ["success","access_denied","expired_token","authorization_pending"] {
             let config = URLSessionConfiguration.ephemeral
             config.protocolClasses = [MockLogin.self]
@@ -63,14 +75,14 @@ final class MockLogin: URLProtocol, @unchecked Sendable {
             let flow = GitHubDeviceLogin(clientID:"test",session:URLSession(configuration:config))
             let code = try await flow.begin()
             precondition(code.user_code == "TEST-CODE")
-            let task = Task { try await flow.token(for:code) }
+            let task = Task { try await flow.authorize(for:code) }
             if result == "authorization_pending" {
                 try await Task.sleep(for:.milliseconds(1250))
                 task.cancel()
             }
             do {
                 let token = try await task.value
-                precondition(result == "success" && token == "mock")
+                precondition(result == "success" && token.access == "mock")
             } catch GitHubDeviceLogin.Failure.denied { precondition(result == "access_denied") }
             catch GitHubDeviceLogin.Failure.expired { precondition(result == "expired_token") }
             catch is CancellationError { precondition(result == "authorization_pending") }

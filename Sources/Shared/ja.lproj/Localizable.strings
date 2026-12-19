@@ -176,3 +176,12 @@
 "Sync widget" = "同期";
 "Waiting for widget" = "ウィジェットの読み込み待ち";
 "App Group unavailable. Sign both targets with the same group." = "両方のターゲットに同じ App Group を設定して署名してください。";
+"About" = "このアプリについて";
+"Author" = "作者";
+"Star SwiftDL on GitHub?" = "GitHub で SwiftDL にスターを付けますか？";
+"Not now" = "今はしない";
+"Check for updates" = "アップデートを確認";
+"Update available" = "新しいバージョンがあります";
+"No stable releases yet" = "正式版はまだありません";
+"Up to date" = "最新バージョンです";
+"Update check failed. Try again." = "確認できませんでした。再試行してください。";

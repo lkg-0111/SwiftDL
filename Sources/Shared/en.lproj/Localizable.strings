@@ -176,3 +176,12 @@
 "Sync widget" = "Sync widget";
 "Waiting for widget" = "Waiting for widget";
 "App Group unavailable. Sign both targets with the same group." = "App Group unavailable. Sign both targets with the same group.";
+"About" = "About";
+"Author" = "Author";
+"Star SwiftDL on GitHub?" = "Star SwiftDL on GitHub?";
+"Not now" = "Not now";
+"Check for updates" = "Check for updates";
+"Update available" = "Update available";
+"No stable releases yet" = "No stable releases yet";
+"Up to date" = "Up to date";
+"Update check failed. Try again." = "Update check failed. Try again.";

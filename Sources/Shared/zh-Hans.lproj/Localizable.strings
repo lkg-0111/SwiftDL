@@ -175,4 +175,13 @@
 "Open the eight boxes on GitHub, then tap Fill code again." = "请先进入 GitHub 的八格验证码页面，再点“一键填入”。";
 "Sync widget" = "同步小组件";
 "Waiting for widget" = "等待小组件读取";
-"App Group unavailable. Sign both targets with the same group." = "无法访问共享组。请给主应用与小组件签入相同的 App Group。";
+"App Group unavailable. Sign both targets with the same group." = "共享组不可用，将尝试读取实时活动。完整同步需要主应用和小组件签入相同的 App Group。";
+"About" = "关于";
+"Author" = "作者";
+"Star SwiftDL on GitHub?" = "愿意在 GitHub 上给 SwiftDL 点个 Star 吗？";
+"Not now" = "暂时跳过";
+"Check for updates" = "检查更新";
+"Update available" = "发现新版本";
+"No stable releases yet" = "暂未发布正式版";
+"Up to date" = "已是最新版本";
+"Update check failed. Try again." = "检查更新失败，请稍后重试。";

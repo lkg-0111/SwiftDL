@@ -19,11 +19,27 @@ struct DownloadSummary: Codable, Sendable {
     // A signing tool may append a team-specific suffix. Treat the profile
     // only as a source of names. The OS must grant access to the container.
     static func candidates(_ groups: [String], appID: String) -> [String] {
-        let mapped = groups.filter {
-            $0.hasPrefix(originalGroup + ".") || $0.hasPrefix(originalGroup + "-") ||
-            $0 == "group." + appID
+        let mapped = groups.filter { name in
+            guard name.hasPrefix("group."), !name.contains("*") else { return false }
+            let clean = name.lowercased()
+            let root = originalGroup.lowercased()
+            return clean == "group." + appID.lowercased() || clean == root ||
+                clean.hasPrefix(root + ".") || clean.hasPrefix(root + "-") ||
+                clean.hasSuffix(".app.swiftdl.downloader") ||
+                clean.hasSuffix("." + appID.lowercased())
         }.sorted()
         return [originalGroup] + mapped.filter { $0 != originalGroup }
+    }
+
+    static func profileGroups(_ bundle: URL) -> [String]? {
+        let profile = bundle.appendingPathComponent("embedded.mobileprovision")
+        guard let data = try? Data(contentsOf:profile),
+              let start = data.range(of:Data("<plist".utf8))?.lowerBound,
+              let end = data.range(of:Data("</plist>".utf8),in:start..<data.endIndex)?.upperBound,
+              let plist = try? PropertyListSerialization.propertyList(from:data[start..<end],format:nil) as? [String:Any],
+              let permissions = plist["Entitlements"] as? [String:Any]
+        else { return nil }
+        return permissions["com.apple.security.application-groups"] as? [String] ?? []
     }
 
     static let groupNames: [String] = {
@@ -31,15 +47,14 @@ struct DownloadSummary: Codable, Sendable {
             ? Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
             : Bundle.main.bundleURL
         let identifier = Bundle(url:app)?.bundleIdentifier ?? "app.swiftdl.Downloader"
-        let profile = app.appendingPathComponent("embedded.mobileprovision")
-        guard let data = try? Data(contentsOf:profile),
-              let start = data.range(of:Data("<plist".utf8))?.lowerBound,
-              let end = data.range(of:Data("</plist>".utf8),in:start..<data.endIndex)?.upperBound,
-              let plist = try? PropertyListSerialization.propertyList(from:data[start..<end],format:nil) as? [String:Any],
-              let permissions = plist["Entitlements"] as? [String:Any],
-              let groups = permissions["com.apple.security.application-groups"] as? [String]
-        else { return [originalGroup] }
-        return candidates(groups,appID:identifier)
+        let widget = app.appendingPathComponent("PlugIns/SwiftDLWidget.appex")
+        let hostGroups = profileGroups(app)
+        let widgetGroups = profileGroups(widget)
+        let common = Set(hostGroups ?? widgetGroups ?? []).intersection(widgetGroups ?? hostGroups ?? [])
+        let ranked = candidates(Array(common),appID:identifier)
+        let first = ranked.filter { common.contains($0) }
+        let others = candidates((hostGroups ?? []) + (widgetGroups ?? []) + ["group." + identifier],appID:identifier)
+        return first + Set(others).subtracting(first).sorted()
     }()
 
     static var location: URL? {

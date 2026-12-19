@@ -37,7 +37,7 @@
 
 ## 从源码运行
 
-当前提供源码，暂未发布 IPA。使用支持 Swift 6 和项目所用 SDK 的 Xcode，部署目标为 iOS / iPadOS 17 及以上。已在 Xcode 27.1 编译通过，书本模式需要 iOS 27.1 SDK。
+[下载最新版 IPA 和源码](https://github.com/lkg-0111/SwiftDL/releases/latest)。IPA 需自行签名。覆盖安装时请保持相同的签名账号和应用标识，并保留扩展。使用支持 Swift 6 和项目所用 SDK 的 Xcode，部署目标为 iOS / iPadOS 17 及以上。已在 Xcode 27.1 编译通过，书本模式需要 iOS 27.1 SDK。
 
 ```sh
 git clone https://github.com/lkg-0111/SwiftDL.git

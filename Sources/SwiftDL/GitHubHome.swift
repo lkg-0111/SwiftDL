@@ -106,8 +106,11 @@ private struct GHDownload: View {
 struct GitHubHome: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @ObservedObject var store: DownloadStore
-    @StateObject private var account = GHAccount()
+    @EnvironmentObject private var account: GHAccount
     @State private var showAccount = false
+    @State private var invite = false
+    @Environment(\.openURL) private var openProject
+    @Environment(\.scenePhase) private var phase
     @State private var path: [GitHubRoute] = []
     @State private var input = ""
     @State private var authors: [GHAuthor] = []
@@ -256,7 +259,28 @@ struct GitHubHome: View {
             .task(id: "\(refresh):\(page):\(term)") { await search() }
         }
         .environmentObject(account)
-        .sheet(isPresented:$showAccount) { GHAccountSheet(account:account) }
+        .sheet(isPresented:$showAccount, onDismiss: {
+            guard account.promptAfterLogin, let login = account.user?.login else { return }
+            account.promptAfterLogin = false
+            Task {
+                let status = try? await account.api.perform(.status,repo:SwiftDLProject.repository)
+                guard status == nil, login == account.user?.login, !showAccount else { return }
+                invite = true
+            }
+        }) { GHAccountSheet(account:account) }
+        .alert(SwiftDLProject.title,isPresented:$invite) {
+            Button("Star") {
+                let api = account.api
+                Task {
+                    do { _ = try await api.perform(.star,repo:SwiftDLProject.repository) }
+                    catch { openProject(SwiftDLProject.url) }
+                }
+            }
+            Button(SwiftDLProject.skip,role:.cancel) {}
+        } message: { Text(SwiftDLProject.repository) }
+        .onChange(of:phase) { _, next in
+            if next == .active { Task { await account.restore() } }
+        }
         .task { await account.restore() }
         .onChange(of:account.user?.login) {
             path = []

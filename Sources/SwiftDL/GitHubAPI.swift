@@ -104,8 +104,9 @@ final class GHNoRedirect: NSObject, URLSessionTaskDelegate {
 }
 
 struct GHAPI: Sendable {
-    private let token: String?
-    init(token: String? = nil) { self.token = token }
+    private let resolve: @Sendable () async throws -> String?
+    init(token: String? = nil) { resolve = { token } }
+    init(resolve: @escaping @Sendable () async throws -> String?) { self.resolve = resolve }
     static let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
         config.urlCache = nil
@@ -121,7 +122,7 @@ struct GHAPI: Sendable {
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.setValue("SwiftDL-iOS", forHTTPHeaderField: "User-Agent")
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        if let token {
+        if let token = try await resolve() {
             request.setValue("Bearer " + token, forHTTPHeaderField:"Authorization")
         }
         let (data, response) = try await Self.session.data(for: request)
@@ -159,7 +160,7 @@ extension GHAPI {
     enum RepoAction { case status, star, unstar, fork }
 
     func perform(_ action: RepoAction, repo: String, session: URLSession = GHAPI.session) async throws -> String? {
-        guard let token, repo.range(of:#"^[\w-]+/[\w.-]+$"#, options:.regularExpression) != nil,
+        guard let token = try await resolve(), repo.range(of:#"^[\w-]+/[\w.-]+$"#, options:.regularExpression) != nil,
               ![".", ".."].contains(String(repo.split(separator:"/").last ?? "")) else {
             throw GHFailure(NSLocalizedString("Check the repository path and token permissions.", comment:""))
         }
@@ -194,5 +195,34 @@ extension GHAPI {
             throw GHFailure((try? JSONDecoder().decode(APIError.self,from:data))?.message ??
                 NSLocalizedString("Check the repository path and token permissions.", comment:""))
         }
+    }
+}
+
+struct SwiftDLRelease: Decodable, Sendable {
+    let tag_name: String
+    let prerelease: Bool
+    let draft: Bool
+
+    static func parts(_ tag: String) -> [Int]? {
+        let text = tag.first == "v" || tag.first == "V" ? String(tag.dropFirst()) : tag
+        let fields = text.split(separator:".",omittingEmptySubsequences:false)
+        guard (1...3).contains(fields.count) else { return nil }
+        var result = [Int]()
+        for field in fields {
+            guard !field.isEmpty, field.allSatisfy({ $0.isASCII && $0.isNumber }),
+                  let value = Int(field) else { return nil }
+            result.append(value)
+        }
+        return result + Array(repeating:0,count:3-result.count)
+    }
+
+    static func latest(_ releases: [Self]) -> String? {
+        releases.filter { !$0.draft && !$0.prerelease && parts($0.tag_name) != nil }
+            .max { (parts($0.tag_name) ?? []).lexicographicallyPrecedes(parts($1.tag_name) ?? []) }?.tag_name
+    }
+
+    static func newer(_ tag: String, than current: String) -> Bool {
+        guard let a = parts(tag), let b = parts(current) else { return false }
+        return b.lexicographicallyPrecedes(a)
     }
 }

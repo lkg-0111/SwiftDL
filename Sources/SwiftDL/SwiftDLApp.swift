@@ -5,8 +5,11 @@ import UniformTypeIdentifiers
 
 @main
 struct SwiftDLApp: App {
+    @StateObject private var downloads = DownloadStore()
+    @StateObject private var github = GHAccount()
+    @StateObject private var updates = SwiftDLUpdates()
     var body: some Scene {
-        WindowGroup { DownloadHomeView() }
+        WindowGroup { DownloadHomeView(store:downloads).environmentObject(github).environmentObject(updates) }
     }
 }
 
@@ -184,31 +187,30 @@ final class DownloadStore: ObservableObject {
             nextWidgetCheck = Date().addingTimeInterval(15)
             widgetFile = DownloadSummary.location
         }
-        guard let widgetFile else {
-            if widgetWritable { widgetWritable = false }
-            return
-        }
         let next = summary
         let changed = lastSnapshot?.active != next.active || lastSnapshot?.paused != next.paused ||
             lastSnapshot?.completed != next.completed || lastSnapshot?.name != next.name
         guard changed || (next.active > 0 &&
             next.updated.timeIntervalSince(lastSnapshot?.updated ?? .distantPast) >= 1) else { return }
-        do {
-            try JSONEncoder().encode(next).write(to: widgetFile, options: .atomic)
-            if !widgetWritable { widgetWritable = true }
-            lastSnapshot = next
-            // Compare with the last requested timeline, not the per-second disk snapshot.
-            let elapsed = next.updated.timeIntervalSince(lastReload?.updated ?? .distantPast)
-            let advance = abs((next.progress ?? 0) - (lastReload?.progress ?? 0))
-            let firstProgress = lastReload?.progress == nil && next.progress != nil
-            if changed || firstProgress || elapsed >= 15 || (advance >= 0.05 && elapsed >= 5) {
-                lastReload = next
-                WidgetCenter.shared.reloadTimelines(ofKind: DownloadSummary.kind)
+        lastSnapshot = next
+        var written = false
+        if let widgetFile {
+            do {
+                try JSONEncoder().encode(next).write(to:widgetFile,options:.atomic)
+                written = true
+            } catch {
+                self.widgetFile = nil
+                nextWidgetCheck = Date().addingTimeInterval(15)
             }
-        } catch {
-            self.widgetFile = nil
-            nextWidgetCheck = Date().addingTimeInterval(15)
-            if widgetWritable { widgetWritable = false }
+        }
+        let recovered = written && !widgetWritable
+        if widgetWritable != written { widgetWritable = written }
+        let elapsed = next.updated.timeIntervalSince(lastReload?.updated ?? .distantPast)
+        let advance = abs((next.progress ?? 0) - (lastReload?.progress ?? 0))
+        let firstProgress = lastReload?.progress == nil && next.progress != nil
+        if recovered || changed || firstProgress || elapsed >= 15 || (advance >= 0.05 && elapsed >= 5) {
+            lastReload = next
+            WidgetCenter.shared.reloadTimelines(ofKind:DownloadSummary.kind)
         }
     }
 
@@ -471,6 +473,7 @@ final class DownloadStore: ObservableObject {
         do {
             let activity = try Activity.request(attributes: attributes, content: ActivityContent(state: state, staleDate: nil), pushType: nil)
             liveActivities[id] = activity
+            if !widgetWritable { syncWidget() }
             liveActivityMessage = NSLocalizedString("Live Activity started", comment: "")
         } catch {
             liveActivityMessage = String(format: NSLocalizedString("Could not start Live Activity: %1$@", comment: ""), String(describing: error.localizedDescription))
@@ -498,6 +501,7 @@ final class DownloadStore: ObservableObject {
         let progress = items.first(where: { $0.id == id })?.progress ?? 0
         let state = DownloadActivityAttributes.ContentState(progress: progress, speed: "", status: status)
         await activity.end(ActivityContent(state: state, staleDate: nil), dismissalPolicy: .default)
+        if !widgetWritable { syncWidget() }
     }
 
     private func recordProgress(_ id: UUID, delta: Int64, total: Int64) {
@@ -831,7 +835,77 @@ private struct BookPosture: ViewModifier {
     }
 }
 
+enum SwiftDLProject {
+    static let repository = "lkg-0111/SwiftDL"
+    static let url = URL(string:"https://github.com/" + repository)!
+    static let author = URL(string:"https://github.com/lkg-0111")!
+    static var title: String { NSLocalizedString("Star SwiftDL on GitHub?",comment:"") }
+    static var skip: String { NSLocalizedString("Not now",comment:"") }
+}
+
+@MainActor
+final class SwiftDLUpdates: ObservableObject {
+    @Published private(set) var checking = false
+    @Published private(set) var message: String?
+    @Published private(set) var tag: String?
+    @Published private(set) var banner = false
+    private var attempted = Date.distantPast
+    private let defaults = UserDefaults.standard
+    let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "1.0"
+
+    var releaseURL: URL {
+        SwiftDLProject.url.appendingPathComponent("releases/tag/" + (tag ?? ""))
+    }
+
+    func hide() {
+        if let tag { defaults.set(tag,forKey:"updates.dismissed") }
+        banner = false
+    }
+
+    private func apply(_ latest: String?, automatic: Bool) {
+        if let latest, SwiftDLRelease.newer(latest,than:version) {
+            tag = latest
+            banner = automatic && defaults.string(forKey:"updates.dismissed") != latest
+            message = nil
+        } else {
+            tag = nil
+            banner = false
+            message = latest == nil ? NSLocalizedString("No stable releases yet",comment:"") : NSLocalizedString("Up to date",comment:"")
+        }
+    }
+
+    func check(automatic: Bool) async {
+        guard !checking else { return }
+        let now = Date()
+        if automatic {
+            guard now.timeIntervalSince(attempted) > 900 else { return }
+            if let last = defaults.object(forKey:"updates.date") as? Date,
+               (0..<86400).contains(now.timeIntervalSince(last)) {
+                apply(defaults.string(forKey:"updates.latest"),automatic:true)
+                return
+            }
+        }
+        attempted = now
+        checking = true
+        defer { checking = false }
+        do {
+            let releases: [SwiftDLRelease] = try await GHAPI().get("repos/" + SwiftDLProject.repository + "/releases",["per_page":"100"])
+            let latest = SwiftDLRelease.latest(releases)
+            defaults.set(latest,forKey:"updates.latest")
+            defaults.set(now,forKey:"updates.date")
+            apply(latest,automatic:automatic)
+        } catch {
+            if Task.isCancelled { attempted = .distantPast; return }
+            message = NSLocalizedString("Update check failed. Try again.",comment:"")
+        }
+    }
+}
+
 struct DownloadHomeView: View {
+    @EnvironmentObject private var updates: SwiftDLUpdates
+    @AppStorage("SwiftDL.didInviteOnLaunch") private var invited = false
+    @State private var invite = false
+    @Environment(\.openURL) private var openURL
     #if DEBUG
     @State private var book = ProcessInfo.processInfo.arguments.contains("-previewBook")
     #else
@@ -839,7 +913,7 @@ struct DownloadHomeView: View {
     #endif
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var phase
-    @StateObject private var store = DownloadStore()
+    @ObservedObject var store: DownloadStore
 
     var body: some View {
         GeometryReader { proxy in
@@ -847,6 +921,34 @@ struct DownloadHomeView: View {
                               largeText: typeSize.isAccessibilitySize)
         }
         .modifier(BookPosture(book: $book))
+        .task(id:phase) {
+            if phase == .active { await updates.check(automatic:true) }
+        }
+        .safeAreaInset(edge:.top,spacing:0) {
+            if updates.banner, !invite, let tag = updates.tag {
+                HStack {
+                    Button {
+                        openURL(updates.releaseURL)
+                        updates.hide()
+                    } label: {
+                        Label(NSLocalizedString("Update available",comment:"") + " · " + tag,systemImage:"arrow.up.circle.fill")
+                    }
+                    Spacer()
+                    Button { updates.hide() } label: {
+                        Image(systemName:"xmark.circle.fill").frame(width:44,height:44)
+                    }.accessibilityLabel(SwiftDLProject.skip)
+                }.padding(.horizontal).background(.regularMaterial)
+            }
+        }
+        .onAppear {
+            if !invited { invited = true; invite = true }
+        }
+        .alert(SwiftDLProject.title, isPresented:$invite) {
+            Button(NSLocalizedString("Open GitHub link",comment:"")) {
+                openURL(SwiftDLProject.url)
+            }
+            Button(SwiftDLProject.skip,role:.cancel) {}
+        } message: { Text(SwiftDLProject.repository) }
         .onChange(of:phase) { _, next in
             if next == .active || next == .background { store.syncWidget() }
         }
@@ -864,6 +966,7 @@ private struct PersistentTabBar: ViewModifier {
 }
 
 private struct DownloadWorkspace: View {
+    @EnvironmentObject private var updates: SwiftDLUpdates
     @ObservedObject var store: DownloadStore
     let width: CGFloat
     let book: Bool
@@ -1128,6 +1231,43 @@ private struct DownloadWorkspace: View {
                     Text(NSLocalizedString("Shown during downloads", comment: "")).foregroundStyle(.secondary)
                 }
             }.padding(18).background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
+            VStack(alignment:.leading, spacing:14) {
+                HStack {
+                    Label(NSLocalizedString("About",comment:""),systemImage:"info.circle").font(.headline)
+                    Spacer()
+                    Text("SwiftDL " + (Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? ""))
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
+                Button {
+                    Task { await updates.check(automatic:false) }
+                } label: {
+                    HStack {
+                        Label(NSLocalizedString("Check for updates",comment:""),systemImage:"arrow.triangle.2.circlepath")
+                        Spacer()
+                        if updates.checking { ProgressView() }
+                    }
+                }.disabled(updates.checking)
+                if let tag = updates.tag {
+                    Link(destination:updates.releaseURL) {
+                        Label(NSLocalizedString("Update available",comment:"") + " · " + tag,systemImage:"arrow.up.right.square")
+                    }.buttonStyle(.bordered)
+                }
+                if let message = updates.message, !updates.checking {
+                    Text(message).font(.footnote).foregroundStyle(.secondary)
+                }
+                Divider()
+                Link(destination:SwiftDLProject.author) {
+                    LabeledContent(NSLocalizedString("Author",comment:"")) { Text("@lkg-0111") }
+                }
+                Divider()
+                Link(destination:SwiftDLProject.url) {
+                    HStack {
+                        Label(SwiftDLProject.repository,systemImage:"chevron.left.forwardslash.chevron.right")
+                        Spacer()
+                        Image(systemName:"arrow.up.right")
+                    }
+                }
+            }.padding(18).background(Color(uiColor:.secondarySystemGroupedBackground),in:RoundedRectangle(cornerRadius:20))
             Spacer(minLength: compactPage ? 24 : 220)
         }.padding(.top, 18)
     }
