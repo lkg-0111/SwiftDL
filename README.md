@@ -1,9 +1,11 @@
 <div align="center">
   <img src="Sources/SwiftDL/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="100" alt="SwiftDL">
   <h1>SwiftDL</h1>
-  <p><strong>从找到 GitHub 项目，到把 Release 存进 iPhone。</strong></p>
-  <p>Native iOS download manager with GitHub browsing, Safari handoff and Live Activities.</p>
-  <p>
+    <p><strong>为 iPhone 和 iPad 打造的原生多线程下载器</strong></p>
+  <p>最高 1,024 段 · 最多 16 路并行 · 断点续传 · GitHub 加速</p>
+  <p>Native multi-threaded downloads for iOS and iPadOS with Safari integration and Live Activities.</p>
+  <p><a href="https://github.com/lkg-0111/SwiftDL/releases/latest"><strong>下载最新版 IPA →</strong></a></p>
+<p>
     <img alt="iOS 17+" src="https://img.shields.io/badge/iOS-17%2B-17171C">
     <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138">
     <img alt="SwiftUI" src="https://img.shields.io/badge/UI-SwiftUI-6451EF">
